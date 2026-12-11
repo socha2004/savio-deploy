@@ -365,7 +365,64 @@ dotnet ef database update `
 
 ---
 
-## 8. Problemas comuns
+## 8. Levando para outra máquina
+
+O repositório raiz amarra tudo: `docker-compose.yml`, `.env.example`, `DOCKER.md`
+e os dois projetos como **submodules**.
+
+### O que vem pelo Git
+
+```bash
+git clone --recurse-submodules https://github.com/socha2004/SEU-REPO.git SAVIO
+cd SAVIO
+```
+
+Isso traz os dois projetos já nas pastas certas (`savio_api` e `savio-frontend`).
+
+Clonou sem `--recurse-submodules` e as pastas vieram vazias?
+
+```bash
+git submodule update --init --recursive
+```
+
+### O que NÃO vem (copiar à mão)
+
+| Item | Por quê | Como levar |
+|---|---|---|
+| `.env` | contém segredos | copie o arquivo, ou refaça a partir do `.env.example` |
+| `certs/savio.pfx` | chave privada, não vai para repositório | copie o PFX **e** o `CERT_PASSWORD` |
+| volume `savio-uploads` | dados de runtime, não são arquivos do projeto | ver comando abaixo |
+
+⚠️ **O certificado é o item mais crítico.** Se o ESP32 valida o certificado
+(`setCACert`), gerar um dev-cert novo na outra máquina muda a chave e o firmware
+para de conectar. Copie o `savio.pfx` junto com a senha.
+
+Para levar as imagens já enviadas pelo ESP32:
+
+```bash
+# na máquina antiga
+docker run --rm -v savio-uploads:/d -v "$PWD":/b alpine tar czf /b/uploads.tgz -C /d .
+
+# na máquina nova (depois de subir a stack uma vez)
+docker run --rm -v savio-uploads:/d -v "$PWD":/b alpine tar xzf /b/uploads.tgz -C /d
+```
+
+### Atualizando os projetos depois
+
+Como são submodules, `git pull` na raiz **não** atualiza o código deles:
+
+```bash
+git submodule update --remote --merge   # leva os dois para o topo do main
+git add savio_api savio-frontend
+git commit -m "chore: bump submodules"
+```
+
+E ao alterar código dentro de um submodule, commite **primeiro dentro dele** e
+só depois na raiz — senão a raiz aponta para um commit que não existe no GitHub.
+
+---
+
+## 9. Problemas comuns
 
 | Sintoma | Causa / solução |
 |---|---|
