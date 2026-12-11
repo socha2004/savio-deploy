@@ -1,0 +1,6 @@
+[submodule "savio_api"]
+	path = savio_api
+	url = https://github.com/socha2004/Savio_API.git
+[submodule "savio-frontend"]
+	path = savio-frontend
+	url = https://github.com/socha2004/savio.git

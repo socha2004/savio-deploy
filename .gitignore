@@ -1,0 +1,26 @@
+# =============================================================================
+# Repositório de deploy do SAVIO (compose + docs + submodules)
+#
+# Os dois projetos entram como submodules (savio_api e savio-frontend).
+# Este repo guarda apenas o que amarra os dois: compose, .env.example e docs.
+# =============================================================================
+
+# ---- Segredos: NUNCA versionar -------------------------------------------
+.env
+.env.*
+!.env.example
+
+# ---- Certificado TLS: a pasta é versionada, a chave privada não -----------
+certs/*.pfx
+certs/*.p12
+certs/*.key
+certs/*.pem
+
+# ---- Apresentação (fora do escopo deste repo) ----------------------------
+*.pptx
+
+# ---- SO / IDE ------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
